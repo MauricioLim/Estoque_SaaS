@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: validade
+      POSTGRES_USER: validade
+      POSTGRES_PASSWORD: validade
+    ports:
+      - "5433:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U validade -d validade"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dados:
