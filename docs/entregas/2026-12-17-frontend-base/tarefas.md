@@ -153,7 +153,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - `dist/` tem o manifest e os ícones;
   - nada registra service worker.
 
-### [ ] T4: Cliente da API e sessão
+### [x] T4: Cliente da API e sessão
 - Responsável: dev-frontend
 - Depende de: T3
 - Paralela com: T1, T2
