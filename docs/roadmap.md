@@ -54,6 +54,19 @@ Falta:
 /entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como PWA para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
 ```
 
+### Entrega 2a: troca e redefinição de senha
+
+Incluída em 2026-12-17, durante a spec da Entrega 1. Sem isso, o funcionário fica preso à senha inicial que o dono escolheu.
+- O usuário logado troca a própria senha, informando a atual.
+- O DONO define uma nova senha para um funcionário da empresa.
+- Telas das duas ações.
+
+**Como testar:** trocar a própria senha e entrar com a nova; o DONO redefine a senha de um funcionário, que entra com ela.
+
+```
+/entregar Troca e redefinição de senha. O usuário logado troca a própria senha informando a senha atual; o DONO define uma nova senha para um funcionário da própria empresa (FUNCIONARIO recebe 403, usuário de outra empresa responde 404). Mesmas regras de senha do cadastro (8 a 72 caracteres). Telas no frontend para as duas ações. Testes de papel, de senha atual errada e de isolamento entre empresas.
+```
+
 ### Entrega 3: telas de produtos e fornecedores
 
 A API já existe. Esta entrega cobre só as telas e os ajustes que aparecerem nela.
