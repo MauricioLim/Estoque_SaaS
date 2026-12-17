@@ -112,7 +112,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - RN31: `POST /api/produtos` com `nome` vazio lista `campos.nome`.
 - Pronto quando: `.\mvnw.cmd clean test` passa, com os 91 testes antigos sem alteração (cobre CA33 a CA36 e CA38).
 
-### [ ] T2: CORS por variável de ambiente
+### [x] T2: CORS por variável de ambiente
 - Responsável: dev-backend
 - Depende de: nenhuma
 - Paralela com: T1, T3
