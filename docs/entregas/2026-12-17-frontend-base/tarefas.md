@@ -195,7 +195,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - Teste do `Campo`: o erro aparece ligado ao campo, e `<b>Ana</b><script>` sai escapado.
 - Pronto quando: build e testes passam, e há um roteiro manual para o QA (360px, API no ar) cobrindo CA1 a CA16, CA37, CA40 e CA43.
 
-### [ ] T6: Tela de usuários
+### [x] T6: Tela de usuários
 - Responsável: dev-frontend
 - Depende de: T5
 - Paralela com: T7

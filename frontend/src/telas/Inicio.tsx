@@ -40,10 +40,11 @@ export default function Inicio() {
   }
 
   if (estado.tipo === 'erro') {
+    // "Sair" aqui também: sem internet, um aparelho compartilhado ainda consegue encerrar a sessão.
     return estado.erro.tipo === 'sem-conexao' ? (
-      <SemConexao aoTentarDeNovo={tentarDeNovo} />
+      <SemConexao aoTentarDeNovo={tentarDeNovo} aoSair={sair} />
     ) : (
-      <SemConexao aoTentarDeNovo={tentarDeNovo} mensagem={MENSAGENS.inesperado} />
+      <SemConexao aoTentarDeNovo={tentarDeNovo} mensagem={MENSAGENS.inesperado} aoSair={sair} />
     )
   }
   if (estado.tipo === 'carregando' || !me) return <Carregando />
