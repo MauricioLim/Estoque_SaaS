@@ -90,3 +90,30 @@ Os pendentes S1 a S9 da entrega de gestão de usuários continuam abertos. Esta 
 - As dependências do backend (Maven), que continuam sem ferramenta de scan.
 - O ADR 0005, que foi commitado depois desta revisão.
 - A configuração de produção, que ainda não existe.
+
+## Rodada de correção 1
+
+**Veredito: APROVADO.** Escopo: `git diff 6f3c15a..HEAD` (commits e915179 e e29b4aa). Nenhum arquivo de `compartilhado/seguranca` do código principal mudou.
+
+### Status dos achados anteriores
+- **S11 resolvido.** `.gitignore` com `.env.*` e `!.env.example`; `git check-ignore -v` confirma `.env`, `.env.local`, `.env.production` e `backend/.env.prod` ignorados, e `frontend/.env.example` rastreado.
+- **S12 resolvido.** `NovoUsuario.tsx:127` usa `autoComplete="off"`. Limite: alguns gerenciadores de senha ignoram `off`; a solução de fato é o S3 (Entrega 2a).
+
+### S13 [BAIXA] Com gravação recusada e leitura funcionando, um token antigo no localStorage passa na frente do token novo em memória
+- Onde: `frontend/src/sessao/armazenamento.ts:12-17` (`lerToken` lê primeiro o localStorage) e `20-27` (`gravarToken` não remove o valor antigo quando o `setItem` falha).
+- Cenário: cota cheia (`setItem` lança, `getItem` funciona) e um `validade.token` de outra conta já gravado na mesma origem. Ao entrar, a aba mostra a conta antiga. A API continua isolando por token: não há vazamento entre empresas, só mistura de contas no mesmo navegador.
+- Correção sugerida: dar prioridade à cópia em memória em `lerToken` e tentar `removeItem` no `catch` de `gravarToken`, com teste começando com um token antigo na chave.
+- Responsável: dev-frontend
+
+### Verificado e sem problema
+- **Token em memória (B1):** é limpo ao sair, no 401 e ao trocar de conta; fica só no módulo e se perde ao recarregar.
+- **ApiExceptionHandler (B2):** texto fixo em português para todo erro da classe base, sem dado da requisição; validação de campos e corpo ilegível não passam pela troca; handlers próprios inalterados.
+- **401/403 e autorização:** sem mudança; `CorsRespostasDeErroIntegrationTest`, `PermissaoUsuarioIntegrationTest` e `IsolamentoUsuarioIntegrationTest` passam.
+- **B3:** "Sair" usa o `sair()` do contexto; "Voltar" é link interno fixo.
+- Testes executados: backend `Tests run: 133, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS; frontend 49 testes passando.
+
+### Não verificado
+- Navegador real com armazenamento bloqueado ou cota cheia (só testes unitários com storage simulado).
+- Se os gerenciadores de senha respeitam `autocomplete="off"`.
+- Erros que vão para o `/error` do Spring Boot (`BasicErrorController`), fora do `ResponseEntityExceptionHandler`.
+- O 413 na prática (não há upload neste escopo).
