@@ -10,7 +10,7 @@ SaaS de controle de validade e estoque para mercadinhos e padarias: validade por
 
 - Java / Spring Boot: Java 21, Spring Boot 4.2, Maven (`backend/`, pacote `com.saas.validade`, organizado por funcionalidade). Ver ADR 0001.
 - Banco e migrations: PostgreSQL 17 via Docker Compose (porta 5433). Flyway em `backend/src/main/resources/db/migration/V<n>__descricao.sql`. `ddl-auto: validate`.
-- Frontend: React + Vite + TypeScript, como PWA, em `frontend/` (ainda não criado).
+- Frontend: React + Vite + TypeScript, site responsivo com manifest (atalho na tela inicial), sem service worker, em `frontend/`.
 - Isolamento entre empresas: coluna `empresa_id` com filtro explícito. `empresaId` só via `TenantContext` (token JWT), repositories só com métodos `...AndEmpresaId`, recurso de outra empresa responde 404, FKs compostas `(id, empresa_id)`. Ver ADR 0002.
 
 ## Comandos
@@ -42,5 +42,6 @@ Documentos, mensagens ao usuário e commits em português. Nomes no código segu
 - 2026-12-17: isolamento por `empresa_id` explícito e JWT com resource server, por ser simples e testável (ADR 0002).
 - 2026-12-17: MVP inclui validade, giro e sugestão de compras. As entregas de validade vêm primeiro, para os pilotos começarem cedo e gerarem o histórico que o giro exige (ADR 0003).
 - 2026-12-17: papéis no MVP são só DONO e FUNCIONARIO. COMPRADOR fica para depois, porque o dono cuida das compras.
-- 2026-12-17: frontend em React + Vite + TypeScript (PWA), por causa do uso no celular, da câmera para código de barras e do volume de material de estudo.
+- 2026-12-17: frontend em React + Vite + TypeScript, por causa do uso no celular, da câmera para código de barras e do volume de material de estudo.
 - 2026-12-17: `CLAUDE.md` e `docs/` são versionados. Só `docs/privado/` fica fora do git.
+- 2026-12-17: site responsivo com manifest, sem service worker (sem offline). Service worker só depois do MVP, se os pilotos pedirem, porque é fonte de bugs de cache difíceis de depurar e a câmera funciona num site comum em HTTPS.

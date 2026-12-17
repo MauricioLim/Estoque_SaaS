@@ -39,9 +39,9 @@ Falta:
 /entregar Fechar a base do sistema. Já existem cadastro de empresa, login JWT e isolamento por TenantContext (ver ADR 0002). Falta a gestão de usuários: o DONO cria funcionário com nome, e-mail e senha inicial, lista, desativa e reativa usuários; só DONO acessa essas rotas (FUNCIONARIO recebe 403); usuário inativo não faz login; o DONO não pode desativar a si mesmo; criar GET /api/me com dados do usuário logado e da empresa. Incluir testes de papel e de isolamento entre empresas.
 ```
 
-### Entrega 2: frontend base (PWA, cadastro e login)
+### Entrega 2: frontend base (site responsivo, cadastro e login)
 
-- Projeto `frontend/` com React + Vite + TypeScript, instalável como PWA, layout pensado para celular.
+- Projeto `frontend/` com React + Vite + TypeScript, site responsivo com manifest (atalho na tela inicial), sem service worker.
 - Telas de criar conta (empresa + dono), login, sair e tela inicial com o nome da empresa (via `/api/me`).
 - Token guardado no navegador. Token expirado volta para o login.
 - Tela de usuários para o DONO (lista, criar funcionário, desativar).
@@ -51,7 +51,7 @@ Falta:
 **Como testar:** no celular ou no modo responsivo do navegador, criar conta, entrar, sair, criar funcionário e entrar com ele.
 
 ```
-/entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como PWA para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
+/entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como site responsivo para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
 ```
 
 ### Entrega 2a: troca e redefinição de senha
@@ -242,7 +242,7 @@ A API já existe. Esta entrega cobre só as telas e os ajustes que aparecerem ne
 - Cobrança da assinatura e controle de plano.
 - Pedido de compra formal e recebimento conferido contra o pedido.
 - Mapeamentos de CSV por ERP específico e integração direta com ERP (Fase 3, só sob demanda paga).
-- Imagem de produto, várias lojas por empresa, modo offline do PWA.
+- Imagem de produto, várias lojas por empresa, modo offline (service worker).
 
 ## Fora do código, mas necessário antes de cobrar
 

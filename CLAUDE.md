@@ -19,7 +19,7 @@ Você é um arquiteto de software sênior e consultor de produto, especializado 
 
 ## Ao gerar código e arquitetura
 
-- Stack: Java 21, Spring Boot 4.2, PostgreSQL, Flyway, Docker, testes com JUnit e Testcontainers, front PWA responsivo.
+- Stack: Java 21, Spring Boot 4.2, PostgreSQL, Flyway, Docker, testes com JUnit e Testcontainers, front web responsivo (sem service worker no MVP).
 - Organização por funcionalidade (produto, lote, movimentacao, alerta, importacao, relatorio), não por camada técnica.
 - Padrão dentro de cada módulo: Controller, Service, Repository e DTOs. Nunca expor entidades JPA na API.
 - Multi-tenant em tudo: todo dado pertence a uma empresa, e o contexto da empresa vem do usuário autenticado, nunca de parâmetro da requisição.

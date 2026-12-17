@@ -3,12 +3,6 @@
 ## Visão geral
 Produto SaaS multi-tenant, revendido por assinatura mensal a pequenos comércios (mercadinhos, padarias, pequenas distribuidoras), principalmente em Santa Catarina. Uma única instalação hospedada por nós atende todos os clientes, com isolamento de dados por empresa.
 
-## Sócios
-- Mauricio: estudante de Ciência da Computação (FURB), foco em backend Java, nível júnior/estagiário. Responsável principalmente por [backend / preencher].
-- Sócio: [nome, especialidade e responsabilidades: front-end, comercial, etc.].
-- Disponibilidade: tempo parcial, cerca de 10 a 15 horas por semana cada.
-- Status do acordo de sociedade: [pendente / assinado]. Precisa definir papéis, divisão de receita e saída de sócio.
-
 ## A dor que resolvemos
 - Produto vencido na prateleira gera prejuízo direto, e o controle costuma ser de cabeça ou em papel.
 - Compra no "achismo": estoque parado por meses e falta do item mais vendido.
@@ -42,7 +36,7 @@ Validade, giro e compras fazem parte do MVP (ADR 0003). A ordem das entregas est
 - Modelo de entrega: SaaS multi-tenant.
 - Produto unifica validade com giro e compras, tudo no MVP, com as entregas de validade primeiro (ADR 0003).
 - Arquitetura: monólito modular em Spring Boot, organizado por funcionalidade.
-- Stack: Java 21, Spring Boot 4.2 (ADR 0001), PostgreSQL 17, Flyway, Docker Compose. Frontend PWA em React + Vite + TypeScript.
+- Stack: Java 21, Spring Boot 4.2 (ADR 0001), PostgreSQL 17, Flyway, Docker Compose. Frontend em React + Vite + TypeScript: site responsivo com atalho na tela inicial, sem service worker.
 - Uso principal será pelo celular.
 - Papéis no MVP: DONO (usuários, relatórios, compras, ajustes) e FUNCIONARIO (entrada e baixa). COMPRADOR fica para depois.
 - Autenticação JWT com Spring Security resource server (ADR 0002).
