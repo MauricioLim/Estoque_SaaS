@@ -175,7 +175,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - 400 com e sem `campos` é separado corretamente.
 - Pronto quando: build e testes passam (cobre a regra automatizada de CA15, CA17 e RN3).
 
-### [ ] T5: Telas de criar conta, login, início e sair
+### [x] T5: Telas de criar conta, login, início e sair
 - Responsável: dev-frontend
 - Depende de: T1, T2, T4
 - Paralela com: nenhuma
