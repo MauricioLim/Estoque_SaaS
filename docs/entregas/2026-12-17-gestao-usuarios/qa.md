@@ -85,3 +85,21 @@ Qualquer senha com mais de 72 bytes gera 500. Exemplos: 72 "ç" e também 37 "ç
 
 ## Ambiente
 A API foi encerrada, e o Postgres continua rodando, sem nenhum volume tocado. Ficaram no banco local só dados fictícios do QA: empresas "Mercadinho QA A/B" e outras, e cerca de 240 usuários `@exemplo.test`.
+
+---
+
+# Rodada de correção 1 (commit c0040d1): QA REPROVADO
+
+B1, B2, B3 e S4 corrigidos e confirmados com a API rodando, inclusive no cadastro de empresa e no login. Os principais CAs continuam passando: CA1, CA4, CA9, CA11, CA12, CA22 e CA27. Também não houve regressão em produto e fornecedor. Testes: 85 passando. Com o arquivo novo do QA são 88, com 3 falhas intencionais.
+
+## Bugs novos
+- **B4 [LEVE]** Login com U+0000 no e-mail, em qualquer posição, devolve 409 "Conflito com dados existentes" em vez de 401.
+  - **Causa:** o Postgres recusa o 0x00 na consulta.
+  - **Regressão parcial:** nas pontas, o `trim()` antigo removia esse caractere.
+  - **Impacto:** a resposta não depende de o e-mail existir, então não serve para descobrir e-mails.
+- **B5 [LEVE]** Login com senha acima de 72 bytes dá 200 quando os primeiros 72 bytes coincidem com a senha real, porque o BCrypt trunca a senha. Isso é inconsistente com a regra do S4.
+
+Teste que falha hoje: `backend/src/test/java/com/saas/validade/auth/LoginBordasRodada1IntegrationTest.java`.
+
+## Observação fora do escopo
+Produto com nome contendo U+0000 dá 409. É a mesma causa do B2, e fornecedor provavelmente também. Fica para a entrega de produto.
