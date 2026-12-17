@@ -40,12 +40,14 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
 
 ## Tarefas
 
-### [ ] T1: Criar funcionário (POST /api/usuarios)
+### [x] T1: Criar funcionário (POST /api/usuarios)
 - Responsável: dev-backend
 - Depende de: nenhuma | Paralela com: nenhuma
 - Arquivos:
   - `usuario/Usuario.java` (novo `public static normalizarEmail`)
   - `auth/AuthService.java` (passa a usar `Usuario.normalizarEmail`)
+  - `auth/dto/CadastroRequest.java` (construtor compacto com `trim` do e-mail)
+  - teste: `auth/AuthIntegrationTest.java` (um teste novo)
   - `usuario/UsuarioRepository.java` (comentário: a criação de funcionário também usa a busca global por e-mail)
   - `usuario/dto/NovoUsuarioRequest.java` (novo)
   - `usuario/UsuarioService.java`
@@ -55,6 +57,11 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
   - teste: `usuario/GestaoUsuarioIntegrationTest.java` (novo)
 - O que fazer:
   - `NovoUsuarioRequest(nome, email, senha)` com as anotações do `CadastroRequest`, sem `papel`.
+  - **Espaços nas pontas do e-mail (RN2, CA4).** Ajuste de 2026-12-17: o `@Email` recusa espaços e roda antes do service, então o CA4 dava 400 em vez de 409.
+    - `NovoUsuarioRequest` e `CadastroRequest` ganham um construtor compacto `email = email == null ? null : email.trim();`, com o comentário "trim aqui para o @Email validar o valor já sem espaços (RN2)".
+    - O nome continua com `trim()` no service, e as minúsculas continuam em `Usuario.normalizarEmail`.
+    - Consequência: o cadastro de empresa passa de 400 para 201 com e-mail com espaços nas pontas.
+    - Teste novo `cadastroAceitaEmailComEspacosEMaiusculas` no `AuthIntegrationTest`: cadastro com `"  " + email.toUpperCase() + " "` dá 201, e o login com o e-mail normalizado dá 200.
   - `UsuarioService.criar(req)` com `@Transactional`:
     - normaliza o e-mail;
     - se `existsByEmail`, lança `ConflitoException("E-mail já cadastrado")`;
@@ -70,8 +77,8 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
     - CA2: login do funcionário; decodificar o token com o `JwtDecoder` e conferir `papel` FUNCIONARIO e o `empresa_id` do DONO.
     - CA3: corpo com `"papel": "DONO"` cria FUNCIONARIO.
     - CA4: e-mail da empresa B, com espaços e maiúsculas, dá 409 "E-mail já cadastrado".
-    - CA6: senha com 7 e com 73 caracteres, sem nome, e-mail inválido, todos 400. Depois a lista continua com 1 item.
-- Pronto quando: `./mvnw test` passa com os testes antigos e os novos (CA1, CA2, CA3, CA4, CA6).
+    - CA6: senha com 7 e com 73 caracteres, sem nome, e-mail inválido e e-mail só com espaços, todos 400. Depois a lista continua com 1 item.
+- Pronto quando: `./mvnw test` passa por inteiro, com os testes antigos sem alteração, o teste novo do cadastro e o CA4 em 409 (CA1, CA2, CA3, CA4, CA6 e RN2 no cadastro).
 
 ### [ ] T2: Restringir a gestão de usuários ao DONO
 - Responsável: dev-backend

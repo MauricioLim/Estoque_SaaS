@@ -10,4 +10,9 @@ public record CadastroRequest(
         @NotBlank @Email @Size(max = 254) String email,
         // BCrypt considera no máximo 72 bytes.
         @NotBlank @Size(min = 8, max = 72) String senha) {
+
+    public CadastroRequest {
+        // trim aqui para o @Email validar o valor já sem espaços (RN2)
+        email = email == null ? null : email.trim();
+    }
 }

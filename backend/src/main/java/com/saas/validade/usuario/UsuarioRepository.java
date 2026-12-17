@@ -13,6 +13,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      */
     Optional<Usuario> findByEmail(String email);
 
+    /**
+     * Também global, de propósito: o e-mail é único no sistema todo porque o login é só por e-mail.
+     * Usado no cadastro de empresa e na criação de funcionário (UsuarioService.criar).
+     */
     boolean existsByEmail(String email);
 
     List<Usuario> findAllByEmpresaIdOrderByNome(Long empresaId);

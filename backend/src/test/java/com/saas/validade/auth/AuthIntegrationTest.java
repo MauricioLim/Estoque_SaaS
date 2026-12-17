@@ -45,6 +45,21 @@ class AuthIntegrationTest {
     }
 
     @Test
+    void cadastroAceitaEmailComEspacosEMaiusculas() throws Exception {
+        String email = emailUnico();
+        mvc.perform(post("/api/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(cadastroJson("Mercadinho Espaço", "Gil", "  " + email.toUpperCase() + " ", SENHA)))
+                .andExpect(status().isCreated());
+
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "senha": "%s"}
+                                """.formatted(email, SENHA)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
     void emailDuplicadoRetorna409() throws Exception {
         String email = emailUnico();
         mvc.perform(post("/api/auth/cadastro").contentType(MediaType.APPLICATION_JSON)

@@ -14,8 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Locale;
-
 @Service
 public class AuthService {
 
@@ -35,7 +33,7 @@ public class AuthService {
     /** Cria a empresa e o usuário dono, já devolvendo o token de acesso. */
     @Transactional
     public TokenResponse cadastrar(CadastroRequest req) {
-        String email = normalizarEmail(req.email());
+        String email = Usuario.normalizarEmail(req.email());
         if (usuarios.existsByEmail(email)) {
             throw new ConflitoException("E-mail já cadastrado");
         }
@@ -49,14 +47,10 @@ public class AuthService {
     public TokenResponse login(LoginRequest req) {
         // Mesma resposta para e-mail inexistente, senha errada ou usuário inativo:
         // não revela quais e-mails existem na base.
-        Usuario usuario = usuarios.findByEmail(normalizarEmail(req.email()))
+        Usuario usuario = usuarios.findByEmail(Usuario.normalizarEmail(req.email()))
                 .filter(Usuario::isAtivo)
                 .filter(u -> passwordEncoder.matches(req.senha(), u.getSenhaHash()))
                 .orElseThrow(CredenciaisInvalidasException::new);
         return tokens.gerar(usuario);
-    }
-
-    static String normalizarEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

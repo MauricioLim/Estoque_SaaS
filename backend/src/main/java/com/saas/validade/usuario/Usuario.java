@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.OffsetDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(name = "usuario")
@@ -57,6 +58,11 @@ public class Usuario {
         this.papel = papel;
         this.ativo = true;
         this.criadoEm = OffsetDateTime.now();
+    }
+
+    /** Regra única de e-mail (login, cadastro e criação de funcionário): sem espaços nas pontas e em minúsculas. */
+    public static String normalizarEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     public Long getId() {
