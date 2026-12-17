@@ -49,6 +49,7 @@ Você é um arquiteto de software sênior e consultor de produto, especializado 
 - `docker-compose.yaml`: Postgres local na porta 5433.
 - Testes de integração usam Testcontainers (exigem Docker rodando): `@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`; `ApiTestSupport.cadastrarEmpresa(...)` cria empresa e devolve o header Authorization. Depois de mover/renomear classes, rode `./mvnw clean test`.
 - Decisões registradas em `docs/adr/`. Isolamento (ADR 0002): `empresaId` só via `TenantContext`; repositories só com métodos `...AndEmpresaId`; recurso de outra empresa → 404; todo módulo com teste de isolamento.
+- Autorização por papel (ADR 0004): regras por URL no `SecurityConfig` (`hasRole`), FUNCIONARIO recebe 403 antes de 404; teste de 403 para toda rota restrita.
 - Pacotes por funcionalidade: `auth`, `empresa`, `usuario`, `fornecedor`, `produto`; infraestrutura comum em `compartilhado` (`PaginaResponse`, `OpenApiConfig`), `compartilhado.seguranca` e `compartilhado.erro`.
 - Entidades de cliente guardam `empresaId` como `Long` simples. Tabelas têm `unique (id, empresa_id)` para FKs compostas: o banco impede referência entre empresas (ex.: `produto.fornecedor_principal_id`).
 - Nada é apagado: `DELETE` inativa (`ativo = false`), porque lotes e relatórios referenciam o registro.

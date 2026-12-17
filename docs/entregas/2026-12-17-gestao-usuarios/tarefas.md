@@ -156,7 +156,7 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
   - Rodar `./mvnw clean test` e registrar o total no commit.
 - Pronto quando: `./mvnw clean test` passa por inteiro (CA22, CA23, CA26).
 
-### [ ] T6: Registrar ADR 0004 de autorização por papel
+### [x] T6: Registrar ADR 0004 de autorização por papel
 - Responsável: dev-backend
 - Depende de: T2 | Paralela com: T3, T4, T5 (só toca `docs/adr/` e `CLAUDE.md`)
 - Arquivos: `docs/adr/0004-autorizacao-por-papel.md` (novo; a 0003 já existe e trata do escopo do MVP); `CLAUDE.md` (uma linha em "Estrutura do repositório")
