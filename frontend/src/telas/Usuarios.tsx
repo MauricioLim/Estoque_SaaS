@@ -49,6 +49,7 @@ export default function Usuarios() {
 function ListaUsuarios() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { sair } = useSessao()
   const [estado, setEstado] = useState<Estado>({ tipo: 'carregando' })
   const [avisoSucesso, setAvisoSucesso] = useState<string | null>(() =>
     veioDoCadastro(location.state) ? AVISO_CADASTRADO : null,
@@ -134,10 +135,13 @@ function ListaUsuarios() {
   if (estado.tipo === 'sem-permissao') return <SemPermissao />
   if (estado.tipo === 'carregando') return <Carregando />
   if (estado.tipo === 'erro') {
+    // Saídas além de "Tentar de novo" (B3): voltar ao início e sair, como no Início e na RotaPrivada.
     return (
       <SemConexao
         aoTentarDeNovo={tentarDeNovo}
         mensagem={estado.erro.tipo === 'sem-conexao' ? MENSAGENS['sem-conexao'] : MENSAGENS.inesperado}
+        aoSair={sair}
+        linkInicio
       />
     )
   }

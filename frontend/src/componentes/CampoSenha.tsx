@@ -2,8 +2,11 @@ import { useState } from 'react'
 import Campo, { type CampoProps } from './Campo'
 
 type Props = Omit<CampoProps, 'type' | 'sufixo' | 'inputMode' | 'autoCapitalize' | 'autoComplete'> & {
-  /** `current-password` no login; `new-password` no cadastro. */
-  autoComplete: 'current-password' | 'new-password'
+  /**
+   * `current-password` no login; `new-password` no cadastro da própria conta;
+   * `off` na senha inicial do funcionário, que não é do usuário logado (S12).
+   */
+  autoComplete: 'current-password' | 'new-password' | 'off'
 }
 
 /** Campo de senha com a opção de mostrar o texto (RN23). */

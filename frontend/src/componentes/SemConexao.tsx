@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { MENSAGENS } from '../api/cliente'
 
 interface Props {
@@ -9,9 +10,16 @@ interface Props {
    * a pessoa consegue encerrar a sessão sem depender da API.
    */
   aoSair?: () => void
+  /** Mostra o link "Voltar para o início" (telas internas, como Usuários). */
+  linkInicio?: boolean
 }
 
-export default function SemConexao({ aoTentarDeNovo, mensagem = MENSAGENS['sem-conexao'], aoSair }: Props) {
+export default function SemConexao({
+  aoTentarDeNovo,
+  mensagem = MENSAGENS['sem-conexao'],
+  aoSair,
+  linkInicio = false,
+}: Props) {
   return (
     <main className="pagina">
       <p role="alert">{mensagem}</p>
@@ -25,6 +33,11 @@ export default function SemConexao({ aoTentarDeNovo, mensagem = MENSAGENS['sem-c
           </button>
         )}
       </div>
+      {linkInicio && (
+        <p>
+          <Link to="/">Voltar para o início</Link>
+        </p>
+      )}
     </main>
   )
 }

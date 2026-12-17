@@ -123,7 +123,8 @@ function FormularioNovoUsuario() {
         <CampoSenha
           id="senha"
           rotulo="Senha inicial"
-          autoComplete="new-password"
+          // "off" (S12): o gerenciador de senhas do DONO não deve guardar a senha do funcionário como dele.
+          autoComplete="off"
           dica="De 8 a 72 caracteres. Passe essa senha ao funcionário."
           valor={senha}
           aoMudar={(v) => {
