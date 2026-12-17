@@ -70,7 +70,8 @@ Esses valores são estimativas, não dados de mercado.
 - LGPD, backup e suporte como responsabilidade da dupla, por ser SaaS.
 
 ## Status atual
-- Atualizado em 2026-12-17. MVP, Parte A, entrega 1 (base) em andamento.
-- Feito (ainda sem commit, testes de integração não executados): cadastro de empresa, login JWT, isolamento, CRUD de fornecedor e produto pela API.
-- Próximos passos: rodar os testes e commitar a base; concluir a entrega 1 (gestão de usuários e restrição por papel).
+- Atualizado em 2026-12-17. MVP, Parte A: entregas 1 (base e gestão de usuários) e 2 (frontend base) concluídas.
+- Feito: cadastro de empresa, login JWT, isolamento, papéis DONO e FUNCIONARIO, CRUD de fornecedor e produto pela API; site "Validade" com criar conta, login, início, sair e tela de usuários.
+- Próximo passo: Entrega 2a (troca e redefinição de senha, com S2, S3, S5 e S13), depois a Entrega 3.
+- Antes do piloto: aviso de privacidade na tela de criar conta (decisão do dono com apoio jurídico).
 - Entrevistas realizadas: [preencher].

@@ -53,3 +53,11 @@ Você é um arquiteto de software sênior e consultor de produto, especializado 
 - Pacotes por funcionalidade: `auth`, `empresa`, `usuario`, `fornecedor`, `produto`; infraestrutura comum em `compartilhado` (`PaginaResponse`, `OpenApiConfig`), `compartilhado.seguranca` e `compartilhado.erro`.
 - Entidades de cliente guardam `empresaId` como `Long` simples. Tabelas têm `unique (id, empresa_id)` para FKs compostas: o banco impede referência entre empresas (ex.: `produto.fornecedor_principal_id`).
 - Nada é apagado: `DELETE` inativa (`ativo = false`), porque lotes e relatórios referenciam o registro.
+- Erros da API (ADR 0005): ProblemDetail com `detail` em português; o 400 de validação traz `campos` (`{ "campo": "mensagem" }`), com a mensagem no atributo `message` da anotação do DTO. Nenhum erro repete o valor enviado.
+- CORS: origens em `CORS_ALLOWED_ORIGINS` (lista separada por vírgula, padrão `http://localhost:5173`); a API não sobe com lista vazia ou `*`.
+- `frontend/`: React + Vite + TypeScript (`npm run dev`, `npm run build`, `npm test` com Vitest). Telas em `src/telas`, componentes em `src/componentes`, sessão em `src/sessao`.
+  - Toda chamada à API passa por `src/api/cliente.ts` (`apiFetch`): token, 401 que leva ao login, tempo limite de 20s e erros como `ErroApi` com `tipo`. Telas nunca chamam `fetch` nem olham status HTTP.
+  - Token só no `localStorage` (`validade.token`); papel e nomes vêm de `GET /api/me`, nunca do JWT. `dangerouslySetInnerHTML` é proibido.
+  - Validação local em `src/validacao.ts` com as mesmas mensagens da API. Endereço da API em `VITE_API_URL` (entra no build).
+  - Dependências mínimas: só `react`, `react-dom` e `react-router` em execução. Dependência nova precisa de justificativa.
+  - No Bash desta máquina o Node fica fora do PATH: `export PATH="/c/Program Files/nodejs:$PATH"`.
