@@ -92,3 +92,15 @@ Esta revisão cobre só o que mudou: `Texto.aparar`, `@TextoVisivel` e `@SenhaBc
 
 ## Não verificado
 Login com U+0000 no e-mail: o `aparar` não remove esse caractere, e o `trim` antigo removia. A resposta provável é 409 ou 500, e não 401. Não depende de o e-mail existir, então não serve para descobrir e-mails. Ficou para o QA confirmar.
+
+---
+
+# Rodada de correção 2 (commit 29ac60f): APROVADO
+
+As checagens antecipadas no login não servem para descobrir e-mails, nem pela resposta nem pelo tempo dela, porque dependem só do que vem na requisição. Os validators mantêm o mesmo comportamento. Não há regressão de autenticação. B4 e B5 estão resolvidos.
+
+## Achado novo
+- **S9 [BAIXA]** O cadastro e a criação de funcionário aceitam e-mail com caractere de controle C1 (ex.: `ana\u0085@x.com`), porque o `@Email` deixa passar. Só que o login passa a recusar esse e-mail sempre, e a conta nunca consegue entrar.
+  - **Onde:** `CadastroRequest.java:13`, `NovoUsuarioRequest.java:16` e `AuthService.java:55`.
+  - **Raiz:** a mesma do S7.
+  - **Correção:** recusar o mesmo conjunto de caracteres na criação, junto com a correção do S7.
