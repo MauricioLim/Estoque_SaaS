@@ -166,3 +166,100 @@ Os scripts de QA ao vivo (HTTP e navegador headless) ficaram fora do projeto, no
 - **CA46 numa máquina limpa.**
 - **Leitor de tela real e navegação por Tab.** Foco e `aria-label` foram conferidos indiretamente.
 - **O B3 em execução** (só verificado no código).
+
+## Reteste da rodada 1
+
+Reteste em 2026-12-17 da rodada de correção 1 (commits `e915179` e `e29b4aa`), branch `feature/frontend-base`.
+- **API:** `mvnw spring-boot:run` na 8080, com o banco do `docker compose` que já estava no ar.
+- **Front:** `npm run dev` na 5173.
+- **Navegador:** Edge headless via DevTools Protocol, em 360x800, com os mesmos limites descritos no início deste relatório.
+- **Dados:** só fictícios, com e-mails `@exemplo.test`.
+
+**Veredito: APROVADO.** Os três bugs foram corrigidos e verificados em execução. A regressão passou, e não há bug novo.
+
+### Status dos bugs
+
+| Bug | Status | Como testei | Resultado real |
+|---|---|---|---|
+| B1 | **corrigido** | No navegador, com `Storage.prototype.setItem` lançando `SecurityError` (injetado antes de carregar a página), criei a conta com dois cliques em "Criar conta" | Cai em `/` com "Padaria Bloqueio Ação ..." e "Olá, Bia Dona.". Houve 1 `POST /api/auth/cadastro`, sem "E-mail já cadastrado" e sem o erro genérico. Nada foi gravado no `localStorage` |
+| B1, sessão em memória | ok | Na mesma aba, só pela navegação interna: abri Usuários, cadastrei um funcionário, desativei, saí e entrei de novo pelo login | Tudo funcionou. Depois de "Sair", o voltar do navegador fica em `/login` sem dados |
+| B1, recarga | como desenhado | Recarreguei com o armazenamento bloqueado | Volta a `/login` sem tela branca e sem o aviso "Sua sessão terminou" |
+| B1, `window.localStorage` inacessível | ok | Fiz o getter de `localStorage` lançar, como no Chrome com dados de site bloqueados | Cria a conta, cai no início, a lista abre e "Sair" leva a `/login` (3 rodadas) |
+| B2 | **corrigido** | Por HTTP, com `Origin: http://localhost:5173` e token de DONO. Ver os casos abaixo | Todos em português, sem repetir o valor e com `Access-Control-Allow-Origin` |
+| B3 | **corrigido** | No navegador, deixei `/api/me` responder e interceptei só `GET /api/usuarios` (`Fetch.failRequest` para simular falta de conexão, e resposta 500) | Ver os casos abaixo |
+| S12 | ok | Abri `/usuarios/novo` no navegador | A "Senha inicial" tem `autocomplete="off"` |
+| S11 | ok | Rodei `git check-ignore` | `.env.local`, `.env.production` e `backend/.env.prod` são ignorados. `.env.example` não é |
+
+Casos do B2:
+- **Id não numérico** (`/api/usuarios/valor-enviado-qa/desativar`): 400 com `"Parâmetro inválido."`.
+- **Id com acento e `<script>`, e id maior que o Long:** 400 com `"Parâmetro inválido."`.
+- **Content-Type errado:** 415 com `"Formato de dados não suportado. Envie JSON."`.
+- **Método errado (`DELETE /api/me`):** 405 com `"Método não permitido para este endereço."` e o cabeçalho `Allow: GET` mantido.
+- **Rota inexistente:** 404 com `"Recurso não encontrado."`. Sem token, a mesma rota dá 401, então o mapa de rotas não vaza.
+- **Accept impossível:** 406 com `"Formato de resposta não suportado."`.
+- **Erros de domínio intactos:**
+  - 404 "Usuário não encontrado" (inclusive com id `-1`);
+  - 409 "E-mail já cadastrado";
+  - 401 "E-mail ou senha inválidos";
+  - 400 com `campos`;
+  - 400 "Não foi possível ler os dados enviados.";
+  - 401 sem token, com corpo vazio.
+
+Casos do B3:
+- **Sem conexão, entrando pela navegação interna:** "Sem conexão. Verifique a internet e tente de novo.", com "Tentar de novo", "Sair" e "Voltar para o início". O caminho continua em `/usuarios`, então o erro vem da lista, não da `RotaPrivada`. Sem rolagem horizontal e com botões de pelo menos 44 px.
+- **"Voltar para o início":** leva a `/`, ainda logado.
+- **500 abrindo `/usuarios` direto:** "Não foi possível concluir. Tente de novo.", com as mesmas três saídas.
+- **"Tentar de novo", depois de a API voltar:** carrega a lista.
+- **"Sair":** leva a `/login` e apaga o token.
+
+### Regressão
+- **HTTP** (`qa2.mjs`, o mesmo roteiro da primeira rodada): `falhas=0`. Cobre:
+  - criar conta (com acento e `&`) e e-mail repetido 409, sem empresa nova;
+  - `/api/me`, isolamento A/B (404 entre empresas) e 403 do FUNCIONARIO, com CORS;
+  - criar, desativar e reativar usuário, inclusive desativar duas vezes ao mesmo tempo;
+  - dois POST simultâneos (201 e 409);
+  - login (senha errada, inexistente e desativado);
+  - 401 com corpo vazio e com CORS;
+  - CA33 a CA36;
+  - CORS (CA43 a CA45: origem estranha e `null` recusadas, preflight da origem padrão aceito).
+- **Navegador** (`navegador.mjs`, o mesmo roteiro da primeira rodada): **70 de 70 verificações OK**. Cobre CA1 a CA32, CA37 e CA40:
+  - criar conta, login, início e sair;
+  - usuários: criar, desativar, reativar e cancelar, com clique duplo;
+  - 401 leva ao login com "Sua sessão terminou. Entre novamente.";
+  - 400 com campos, 403 e 409.
+
+  O script terminou com um "ERRO" no bloco final de diagnóstico do B1: esse bloco esperava continuar em `/login` com o botão de envio, mas agora o login com armazenamento bloqueado leva a `/`. É a correção funcionando, não regressão.
+- **Falso alarme do meu script:** no primeiro roteiro do B1, o caso com `localStorage` inacessível deu um FAIL em "Sair". O script clicou enquanto o Início ainda mostrava "Carregando...". Com espera pelo botão, passou nas 3 rodadas.
+
+### Comandos
+
+| Comando | Resultado real |
+|---|---|
+| `cd backend && ./mvnw clean test` | `Tests run: 133, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS. Inclui `ErroSemEcoDoValorIntegrationTest`, que falhava na primeira rodada (B2) |
+| `cd frontend && npm test`, antes do teste novo | `Test Files 5 passed (5)`, `Tests 49 passed (49)` |
+| `cd frontend && npm test`, com o teste novo | `Test Files 6 passed (6)`, `Tests 52 passed (52)` |
+| `cd frontend && npm run build` | ok: 114 módulos, `dist/assets/index-*.js` com 275,54 kB |
+
+**Teste novo (não commitado):** `frontend/src/componentes/SemConexao.test.tsx`, com 3 testes, que passam. É a regressão do B3:
+- com `aoSair` e `linkInicio`, aparecem "Tentar de novo", "Sair" e o link "Voltar para o início" (`href="/"`);
+- a mensagem própria substitui a de sem conexão;
+- sem as opções, não aparecem saídas a mais.
+
+Não há teste de bug falhando nesta rodada.
+
+### Bugs novos
+Nenhum.
+
+### Observações (não são bugs)
+- **`title` em inglês:** os erros do framework mantêm o `title` padrão do HTTP ("Bad Request", "Not Found", "Method Not Allowed" etc.), como os erros de domínio já faziam antes. O front usa só o `detail`, que agora está em português. Se a RN30 valer também para o `title`, é um ajuste pequeno no `handleExceptionInternal`.
+- **Token antigo em escrita bloqueada:** se a escrita falhar mas um token antigo continuar legível no `localStorage`, `lerToken` prefere o antigo ao de memória. Não encontrei como chegar nesse estado pela interface: com um token guardado, `/login` redireciona ao início, e um token inválido é apagado pelo 401, porque `removeItem` funciona com a cota cheia. Verifiquei no código; não executei.
+
+### Não testado nesta rodada
+- **Celular físico e cookies bloqueados de verdade** nas configurações do navegador. O bloqueio foi simulado por script injetado.
+- **Navegação privada do Safari.**
+- **415, 405 e 406 pelo front:** o front não gera essas chamadas.
+
+### Encerramento
+- Parei só a API (PID 19256) e o Vite (PID 17608) que iniciei. O Edge headless foi fechado pelos próprios scripts.
+- As portas 8080, 5173, 4173 e 9333 ficaram livres.
+- O container `validade-db-1` continua no ar, e nenhum volume foi tocado.
