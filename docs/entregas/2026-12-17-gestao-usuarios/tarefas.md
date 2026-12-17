@@ -145,7 +145,7 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
     - CA27: o token é obtido antes da desativação; depois que o DONO desativa, `GET /api/me` com esse token dá 401.
 - Pronto quando: a suíte passa (CA18 a CA21, CA24, CA27).
 
-### [ ] T5: Ampliar o teste de isolamento e rodar a suíte limpa
+### [x] T5: Ampliar o teste de isolamento e rodar a suíte limpa
 - Responsável: dev-backend
 - Depende de: T4 | Paralela com: nenhuma
 - Arquivos: `usuario/IsolamentoUsuarioIntegrationTest.java`
