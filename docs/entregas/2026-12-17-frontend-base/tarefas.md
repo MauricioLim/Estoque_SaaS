@@ -218,7 +218,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
 - O que fazer: escrever as seções das Decisões, incluindo o aviso sobre o atalho em HTTP e como testar o CA39. Depois, seguir o README do zero.
 - Pronto quando: seguindo só o README, banco, API e front sobem, o build passa e o login abre no celular pela rede local (cobre CA46, RN29 e RN36).
 
-### [ ] T8: ADR 0005 do frontend
+### [x] T8: ADR 0005 do frontend
 - Responsável: dev-frontend
 - Depende de: T6
 - Paralela com: T7
