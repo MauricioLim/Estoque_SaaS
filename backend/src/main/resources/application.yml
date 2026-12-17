@@ -2,10 +2,22 @@ spring:
   application:
     name: validade
   datasource:
-    url: jdbc:postgresql://localhost:5433/validade
-    username: validade
-    password: validade
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/validade}
+    username: ${DB_USERNAME:validade}
+    password: ${DB_PASSWORD:validade}
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+
+app:
+  jwt:
+    # Em produção, defina JWT_SECRET com pelo menos 32 caracteres aleatórios.
+    segredo: ${JWT_SECRET:dev-apenas-local-troque-em-producao-0123456789}
+    expiracao: 8h

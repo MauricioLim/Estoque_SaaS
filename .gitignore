@@ -2,3 +2,7 @@
 target/
 *.iml
 .env
+
+# Contexto do projeto (privado)
+CLAUDE.md
+docs/
