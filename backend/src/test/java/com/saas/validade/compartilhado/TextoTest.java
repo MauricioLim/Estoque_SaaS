@@ -19,6 +19,14 @@ class TextoTest {
         assertThat(Texto.aparar(null)).isNull();
     }
 
+    @Test
+    void temControleDetectaNuloETabEIgnoraNulo() {
+        assertThat(Texto.temControle("ana\u0000@x.com")).isTrue();
+        assertThat(Texto.temControle("\tana")).isTrue();
+        assertThat(Texto.temControle("Ana\u00a0Paula\u200b")).isFalse();
+        assertThat(Texto.temControle(null)).isFalse();
+    }
+
     /** Documenta o motivo do utilitário: o Java não considera U+00A0 espaço em trim nem em strip. */
     @Test
     void trimEStripDoJavaNaoRemovemEspacoNaoQuebravel() {

@@ -12,6 +12,14 @@ public class SenhaBcryptValidator implements ConstraintValidator<SenhaBcrypt, St
 
     @Override
     public boolean isValid(String senha, ConstraintValidatorContext context) {
-        return senha == null || senha.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES;
+        return senha == null || cabeNoBcrypt(senha);
+    }
+
+    /**
+     * Também usado no login: acima de 72 bytes o BCrypt trunca a senha, e uma senha mais longa
+     * que só coincide nos primeiros 72 bytes seria aceita (B5).
+     */
+    public static boolean cabeNoBcrypt(String senha) {
+        return senha.getBytes(StandardCharsets.UTF_8).length <= MAX_BYTES;
     }
 }

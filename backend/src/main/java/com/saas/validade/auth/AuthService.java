@@ -6,6 +6,7 @@ import com.saas.validade.auth.dto.TokenResponse;
 import com.saas.validade.compartilhado.Texto;
 import com.saas.validade.compartilhado.erro.ConflitoException;
 import com.saas.validade.compartilhado.erro.CredenciaisInvalidasException;
+import com.saas.validade.compartilhado.validacao.SenhaBcryptValidator;
 import com.saas.validade.empresa.Empresa;
 import com.saas.validade.empresa.EmpresaRepository;
 import com.saas.validade.usuario.Papel;
@@ -48,7 +49,13 @@ public class AuthService {
     public TokenResponse login(LoginRequest req) {
         // Mesma resposta para e-mail inexistente, senha errada ou usuário inativo:
         // não revela quais e-mails existem na base.
-        Usuario usuario = usuarios.findByEmail(Usuario.normalizarEmail(req.email()))
+        String email = Usuario.normalizarEmail(req.email());
+        // Recusa antes do banco, com o mesmo 401: U+0000 faria o Postgres falhar (B4) e senha acima
+        // de 72 bytes seria truncada pelo BCrypt (B5). A resposta não depende de o e-mail existir.
+        if (Texto.temControle(email) || !SenhaBcryptValidator.cabeNoBcrypt(req.senha())) {
+            throw new CredenciaisInvalidasException();
+        }
+        Usuario usuario = usuarios.findByEmail(email)
                 .filter(Usuario::isAtivo)
                 .filter(u -> passwordEncoder.matches(req.senha(), u.getSenhaHash()))
                 .orElseThrow(CredenciaisInvalidasException::new);

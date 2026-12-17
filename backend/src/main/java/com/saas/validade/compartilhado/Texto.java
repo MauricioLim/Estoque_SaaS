@@ -15,6 +15,11 @@ public final class Texto {
         return Character.isWhitespace(c) || Character.isSpaceChar(c) || Character.getType(c) == Character.FORMAT;
     }
 
+    /** Caractere de controle (U+0000, tab, quebra de linha...). O Postgres recusa U+0000 até em consulta. */
+    public static boolean temControle(String texto) {
+        return texto != null && texto.codePoints().anyMatch(c -> Character.getType(c) == Character.CONTROL);
+    }
+
     /** Remove caracteres invisíveis das pontas. null continua null. */
     public static String aparar(String texto) {
         if (texto == null) {

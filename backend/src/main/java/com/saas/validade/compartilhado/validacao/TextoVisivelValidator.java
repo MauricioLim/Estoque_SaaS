@@ -11,16 +11,7 @@ public class TextoVisivelValidator implements ConstraintValidator<TextoVisivel, 
         if (texto == null) {
             return true;
         }
-        boolean temVisivel = false;
-        // codePoints para tratar certo emojis e outros caracteres fora do BMP.
-        for (int c : texto.codePoints().toArray()) {
-            if (Character.getType(c) == Character.CONTROL) {
-                return false; // U+0000, tab, quebra de linha etc.
-            }
-            if (!Texto.invisivel(c)) {
-                temVisivel = true;
-            }
-        }
-        return temVisivel;
+        // Sem controle (U+0000 etc.) e com pelo menos um caractere visível (codePoints trata emojis).
+        return !Texto.temControle(texto) && texto.codePoints().anyMatch(c -> !Texto.invisivel(c));
     }
 }
