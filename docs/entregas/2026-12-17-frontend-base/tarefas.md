@@ -210,7 +210,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - Novo usuário: e-mail com `autoComplete="off"`, senha com `new-password` e opção de mostrar. Um 201 navega para `/usuarios` com o aviso. Um 409 mostra "E-mail já cadastrado" no campo.
 - Pronto quando: build e testes passam, e há um roteiro manual com duas empresas cobrindo CA18 a CA32, CA40 e CA43.
 
-### [ ] T7: README na raiz
+### [x] T7: README na raiz
 - Responsável: devops
 - Depende de: T2, T5
 - Paralela com: T6, T8
