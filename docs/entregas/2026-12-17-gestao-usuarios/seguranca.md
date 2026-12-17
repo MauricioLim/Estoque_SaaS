@@ -71,3 +71,24 @@ Os achados S1, S2 e S5 já existiam antes desta branch, mas esta entrega aumenta
 - Variações de URL (barra no final, `;`, codificação percent) na comparação de caminhos entre Spring Security e MVC.
 - XSS pelo campo `nome`: depende de como o front da Entrega 2 vai exibir o valor.
 - Configuração de produção (CORS, actuator, container), porque ainda não existe.
+
+---
+
+# Rodada de correção 1 (commit c0040d1): APROVADO
+
+Esta revisão cobre só o que mudou: `Texto.aparar`, `@TextoVisivel` e `@SenhaBcrypt`. Não há regressão de isolamento nem de autorização.
+
+**S4: resolvido.** `@SenhaBcrypt` conta bytes UTF-8 nos dois únicos pontos que chamam `encode`. No login, `BCrypt.checkpw` não lança exceção, então a resposta é 401 genérico, sem servir para descobrir e-mails.
+
+## Achados novos
+- **S7 [BAIXA]** Caracteres invisíveis, de direção de texto e homóglifos (letras parecidas de outros alfabetos) no meio do e-mail são aceitos, por exemplo `ana\u200B@x.com` e `\u0430na@x.com` com "a" cirílico.
+  - **Onde:** `usuario/Usuario.java:68-69`, `CadastroRequest.java:13` e `NovoUsuarioRequest.java:16`.
+  - **Risco:** criar uma conta "sósia", que aparece igual na tela. Não dá para entrar na conta de outra pessoa nem burlar a unicidade. O problema já existia antes desta correção.
+  - **Correção:** recusar e-mail com caractere de controle, de formato ou de espaço em qualquer posição. Opcionalmente, aceitar só ASCII.
+- **S8 [BAIXA]** `@TextoVisivel` aceita caracteres de formato no meio do nome, como U+202E, que inverte o texto.
+  - **Onde:** `TextoVisivelValidator.java:17-22`.
+  - **Risco:** o nome aparece invertido na tela. O impacto é visual.
+  - **Correção:** recusar também os controles de direção (U+202A a U+202E e U+2066 a U+2069).
+
+## Não verificado
+Login com U+0000 no e-mail: o `aparar` não remove esse caractere, e o `trim` antigo removia. A resposta provável é 409 ou 500, e não 401. Não depende de o e-mail existir, então não serve para descobrir e-mails. Ficou para o QA confirmar.
