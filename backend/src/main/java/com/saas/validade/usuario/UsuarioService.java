@@ -1,5 +1,6 @@
 package com.saas.validade.usuario;
 
+import com.saas.validade.compartilhado.Texto;
 import com.saas.validade.compartilhado.erro.ConflitoException;
 import com.saas.validade.compartilhado.erro.NaoEncontradoException;
 import com.saas.validade.compartilhado.erro.SessaoInvalidaException;
@@ -38,7 +39,7 @@ public class UsuarioService {
         if (usuarios.existsByEmail(email)) {
             throw new ConflitoException("E-mail já cadastrado");
         }
-        Usuario usuario = new Usuario(empresas.getReferenceById(tenant.empresaId()), req.nome().trim(), email,
+        Usuario usuario = new Usuario(empresas.getReferenceById(tenant.empresaId()), Texto.aparar(req.nome()), email,
                 passwordEncoder.encode(req.senha()), Papel.FUNCIONARIO);
         return UsuarioResponse.de(usuarios.save(usuario));
     }

@@ -3,6 +3,7 @@ package com.saas.validade.auth;
 import com.saas.validade.auth.dto.CadastroRequest;
 import com.saas.validade.auth.dto.LoginRequest;
 import com.saas.validade.auth.dto.TokenResponse;
+import com.saas.validade.compartilhado.Texto;
 import com.saas.validade.compartilhado.erro.ConflitoException;
 import com.saas.validade.compartilhado.erro.CredenciaisInvalidasException;
 import com.saas.validade.empresa.Empresa;
@@ -37,8 +38,8 @@ public class AuthService {
         if (usuarios.existsByEmail(email)) {
             throw new ConflitoException("E-mail já cadastrado");
         }
-        Empresa empresa = empresas.save(new Empresa(req.nomeEmpresa().trim()));
-        Usuario dono = usuarios.save(new Usuario(empresa, req.nome().trim(), email,
+        Empresa empresa = empresas.save(new Empresa(Texto.aparar(req.nomeEmpresa())));
+        Usuario dono = usuarios.save(new Usuario(empresa, Texto.aparar(req.nome()), email,
                 passwordEncoder.encode(req.senha()), Papel.DONO));
         return tokens.gerar(dono);
     }
