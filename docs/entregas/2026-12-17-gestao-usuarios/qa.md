@@ -103,3 +103,19 @@ Teste que falha hoje: `backend/src/test/java/com/saas/validade/auth/LoginBordasR
 
 ## Observação fora do escopo
 Produto com nome contendo U+0000 dá 409. É a mesma causa do B2, e fornecedor provavelmente também. Fica para a entrega de produto.
+
+---
+
+# Rodada de correção 2 (commit 29ac60f): QA APROVADO
+
+Testado com a API rodando de verdade:
+- **B4:** U+0000 no e-mail dá 401 genérico em todas as posições, com e-mail existente ou inexistente.
+- **B5:** senha acima de 72 bytes dá 401, e a senha certa continua dando 200.
+- **Regressão:** sem problemas no login (U+00A0, maiúsculas, inativo), nos CAs 1, 9, 12, 22 e 27, no cadastro, em produto e em fornecedor.
+
+Testes: `./mvnw clean test` deu 91 testes e 0 falhas.
+
+O S9 foi confirmado e **não é bloqueante**:
+- e-mail com caractere C1 (U+0085 etc.) é aceito no cadastro e na criação, mas nunca consegue fazer login;
+- é raro em uso real;
+- deve ser corrigido junto com o S7.
