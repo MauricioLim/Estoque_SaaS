@@ -96,6 +96,51 @@ class PermissaoUsuarioIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void ca17FuncionarioNaoDesativaNemReativaNinguemENadaMuda() throws Exception {
+        String tokenDono = cadastrarEmpresa(mvc, "Empresa CA17");
+        Long idDono = idDoDono(tokenDono);
+        String emailFuncionario = emailUnico();
+        Long idFuncionario = criarFuncionario(mvc, tokenDono, "Bruno", emailFuncionario, SENHA_PADRAO);
+        Long idAtivo = criarFuncionario(mvc, tokenDono, "Carla", emailUnico(), SENHA_PADRAO);
+        Long idInativo = criarFuncionario(mvc, tokenDono, "Davi", emailUnico(), SENHA_PADRAO);
+        mvc.perform(post("/api/usuarios/{id}/desativar", idInativo).header("Authorization", tokenDono))
+                .andExpect(status().isOk());
+        String tokenFuncionario = login(mvc, emailFuncionario, SENHA_PADRAO);
+
+        for (Long id : new Long[] {idFuncionario, idDono, idAtivo, idInativo}) {
+            mvc.perform(post("/api/usuarios/{id}/desativar", id).header("Authorization", tokenFuncionario))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post("/api/usuarios/{id}/reativar", id).header("Authorization", tokenFuncionario))
+                    .andExpect(status().isForbidden());
+        }
+
+        assertAtivo(tokenDono, idDono, true);
+        assertAtivo(tokenDono, idFuncionario, true);
+        assertAtivo(tokenDono, idAtivo, true);
+        assertAtivo(tokenDono, idInativo, false);
+        login(mvc, emailFuncionario, SENHA_PADRAO);
+    }
+
+    @Test
+    void ca25SemTokenDesativarEReativarRetornam401ENadaMuda() throws Exception {
+        String tokenDono = cadastrarEmpresa(mvc, "Empresa CA25 rotas novas");
+        Long idFuncionario = criarFuncionario(mvc, tokenDono, "Bruno", emailUnico(), SENHA_PADRAO);
+
+        mvc.perform(post("/api/usuarios/{id}/desativar", idFuncionario))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/usuarios/{id}/reativar", idFuncionario))
+                .andExpect(status().isUnauthorized());
+
+        assertAtivo(tokenDono, idFuncionario, true);
+    }
+
+    private void assertAtivo(String tokenDono, Long id, boolean ativo) throws Exception {
+        mvc.perform(get("/api/usuarios/{id}", id).header("Authorization", tokenDono))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ativo").value(ativo));
+    }
+
     /** Logo após o cadastro, a lista da empresa tem só o DONO. */
     private Long idDoDono(String tokenDono) throws Exception {
         String lista = mvc.perform(get("/api/usuarios").header("Authorization", tokenDono))

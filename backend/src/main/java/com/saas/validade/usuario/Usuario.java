@@ -65,6 +65,15 @@ public class Usuario {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Não apaga: o usuário continua na lista e no histórico (RN6). A regra do DONO fica no service. */
+    public void desativar() {
+        this.ativo = false;
+    }
+
+    public void reativar() {
+        this.ativo = true;
+    }
+
     public Long getId() {
         return id;
     }

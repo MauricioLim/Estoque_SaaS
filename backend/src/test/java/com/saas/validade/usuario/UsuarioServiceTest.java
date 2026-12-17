@@ -1,6 +1,7 @@
 package com.saas.validade.usuario;
 
 import com.saas.validade.compartilhado.erro.ConflitoException;
+import com.saas.validade.compartilhado.erro.NaoEncontradoException;
 import com.saas.validade.compartilhado.seguranca.TenantContext;
 import com.saas.validade.empresa.Empresa;
 import com.saas.validade.empresa.EmpresaRepository;
@@ -13,6 +14,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -65,6 +68,82 @@ class UsuarioServiceTest {
                 .hasMessage("E-mail já cadastrado");
         verify(usuarios, never()).save(any());
         verify(passwordEncoder, never()).encode(any());
+    }
+
+    @Test
+    void desativarDonoLancaConflitoEDonoContinuaAtivo() {
+        Usuario dono = usuario(Papel.DONO);
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(1L, EMPRESA)).thenReturn(Optional.of(dono));
+
+        assertThatThrownBy(() -> service.desativar(1L))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessage("O dono da empresa não pode ser desativado");
+        assertThat(dono.isAtivo()).isTrue();
+    }
+
+    @Test
+    void desativarFuncionarioAtivoDesativaSemSaveExplicito() {
+        Usuario funcionario = usuario(Papel.FUNCIONARIO);
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(2L, EMPRESA)).thenReturn(Optional.of(funcionario));
+
+        UsuarioResponse resposta = service.desativar(2L);
+
+        assertThat(resposta.ativo()).isFalse();
+        assertThat(funcionario.isAtivo()).isFalse();
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void desativarQuemJaEstaInativoEIdempotente() {
+        Usuario funcionario = usuario(Papel.FUNCIONARIO);
+        funcionario.desativar();
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(2L, EMPRESA)).thenReturn(Optional.of(funcionario));
+
+        assertThat(service.desativar(2L).ativo()).isFalse();
+        assertThat(service.desativar(2L).ativo()).isFalse();
+        assertThat(funcionario.isAtivo()).isFalse();
+    }
+
+    @Test
+    void reativarFuncionarioInativoReativa() {
+        Usuario funcionario = usuario(Papel.FUNCIONARIO);
+        funcionario.desativar();
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(2L, EMPRESA)).thenReturn(Optional.of(funcionario));
+
+        assertThat(service.reativar(2L).ativo()).isTrue();
+        assertThat(funcionario.isAtivo()).isTrue();
+    }
+
+    @Test
+    void reativarQuemJaEstaAtivoEIdempotente() {
+        Usuario funcionario = usuario(Papel.FUNCIONARIO);
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(2L, EMPRESA)).thenReturn(Optional.of(funcionario));
+
+        assertThat(service.reativar(2L).ativo()).isTrue();
+        assertThat(service.reativar(2L).ativo()).isTrue();
+        assertThat(funcionario.isAtivo()).isTrue();
+    }
+
+    @Test
+    void desativarEReativarUsuarioForaDaEmpresaLancaNaoEncontrado() {
+        when(tenant.empresaId()).thenReturn(EMPRESA);
+        when(usuarios.findByIdAndEmpresaId(99L, EMPRESA)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.desativar(99L))
+                .isInstanceOf(NaoEncontradoException.class)
+                .hasMessage("Usuário não encontrado");
+        assertThatThrownBy(() -> service.reativar(99L))
+                .isInstanceOf(NaoEncontradoException.class)
+                .hasMessage("Usuário não encontrado");
+    }
+
+    private static Usuario usuario(Papel papel) {
+        return new Usuario(new Empresa("Mercadinho"), "Fulano", "fulano@exemplo.com", "hash", papel);
     }
 
     @Test

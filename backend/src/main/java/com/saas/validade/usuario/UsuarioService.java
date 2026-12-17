@@ -50,8 +50,37 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public UsuarioResponse buscar(Long id) {
+        return UsuarioResponse.de(buscarDaEmpresa(id));
+    }
+
+    /**
+     * Ordem: 404 (outra empresa ou inexistente), depois 409 se for DONO (RN7), depois muda o estado.
+     * Idempotente (RN8): se já está inativo, só devolve o estado atual. Grava por dirty checking.
+     */
+    @Transactional
+    public UsuarioResponse desativar(Long id) {
+        Usuario usuario = buscarDaEmpresa(id);
+        if (usuario.getPapel() == Papel.DONO) {
+            throw new ConflitoException("O dono da empresa não pode ser desativado");
+        }
+        if (usuario.isAtivo()) {
+            usuario.desativar();
+        }
+        return UsuarioResponse.de(usuario);
+    }
+
+    /** Idempotente (RN8): se já está ativo, só devolve o estado atual. */
+    @Transactional
+    public UsuarioResponse reativar(Long id) {
+        Usuario usuario = buscarDaEmpresa(id);
+        if (!usuario.isAtivo()) {
+            usuario.reativar();
+        }
+        return UsuarioResponse.de(usuario);
+    }
+
+    private Usuario buscarDaEmpresa(Long id) {
         return usuarios.findByIdAndEmpresaId(id, tenant.empresaId())
-                .map(UsuarioResponse::de)
                 .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
     }
 }

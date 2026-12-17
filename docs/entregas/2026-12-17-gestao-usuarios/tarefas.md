@@ -93,7 +93,7 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
     - FUNCIONARIO pedindo id de usuário de outra empresa dá 403, não 404.
 - Pronto quando: a suíte passa, incluindo o `IsolamentoUsuarioIntegrationTest` antigo sem alteração (CA9, CA25, CA26 parcial).
 
-### [ ] T3: Desativar e reativar usuário
+### [x] T3: Desativar e reativar usuário
 - Responsável: dev-backend
 - Depende de: T2 | Paralela com: nenhuma
 - Arquivos:

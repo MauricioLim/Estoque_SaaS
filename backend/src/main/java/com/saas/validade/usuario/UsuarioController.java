@@ -39,4 +39,14 @@ public class UsuarioController {
     public UsuarioResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
+
+    @PostMapping("/{id}/desativar")
+    public UsuarioResponse desativar(@PathVariable Long id) {
+        return service.desativar(id);
+    }
+
+    @PostMapping("/{id}/reativar")
+    public UsuarioResponse reativar(@PathVariable Long id) {
+        return service.reativar(id);
+    }
 }
