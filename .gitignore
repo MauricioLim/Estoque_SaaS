@@ -3,6 +3,5 @@ target/
 *.iml
 .env
 
-# Contexto do projeto (privado)
-CLAUDE.md
-docs/
+# Material sigiloso (preços, entrevistas com clientes): fora do git
+docs/privado/

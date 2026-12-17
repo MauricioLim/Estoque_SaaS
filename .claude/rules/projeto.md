@@ -4,22 +4,23 @@ Este arquivo é carregado em toda sessão. Mantenha curto e atualizado.
 
 ## Produto
 
-SaaS de controle de estoque para pequenos negócios. Cada empresa cliente (tenant) só enxerga os próprios dados.
+SaaS de controle de validade e estoque para mercadinhos e padarias: validade por lote, alertas de vencimento, giro de estoque e sugestão de compras. Cada empresa cliente (tenant) só enxerga os próprios dados. Uso principal pelo celular. Plano de entregas em `docs/roadmap.md`.
 
 ## Stack
 
-<!-- A PREENCHER: veja o passo 2 do LEIA-ME -->
-
-- Java / Spring Boot: A PREENCHER
-- Banco e migrations: A PREENCHER
-- Frontend: A PREENCHER
-- Isolamento entre empresas: A PREENCHER
+- Java / Spring Boot: Java 21, Spring Boot 4.2, Maven (`backend/`, pacote `com.saas.validade`, organizado por funcionalidade). Ver ADR 0001.
+- Banco e migrations: PostgreSQL 17 via Docker Compose (porta 5433). Flyway em `backend/src/main/resources/db/migration/V<n>__descricao.sql`. `ddl-auto: validate`.
+- Frontend: React + Vite + TypeScript, como PWA, em `frontend/` (ainda não criado).
+- Isolamento entre empresas: coluna `empresa_id` com filtro explícito. `empresaId` só via `TenantContext` (token JWT), repositories só com métodos `...AndEmpresaId`, recurso de outra empresa responde 404, FKs compostas `(id, empresa_id)`. Ver ADR 0002.
 
 ## Comandos
 
-- Subir o ambiente: A PREENCHER
-- Build: A PREENCHER
-- Testes: A PREENCHER
+Windows/PowerShell, a partir da raiz do projeto:
+
+- Subir o ambiente: `docker compose up -d` e depois `cd backend; .\mvnw.cmd spring-boot:run` (API em http://localhost:8080, Swagger em /swagger-ui.html)
+- Build: `cd backend; .\mvnw.cmd clean package`
+- Testes: `cd backend; .\mvnw.cmd clean test` (Docker Desktop precisa estar rodando: Testcontainers)
+- Frontend: definido na entrega 2 do roadmap.
 
 ## Regras que não se negociam
 
@@ -37,4 +38,9 @@ Documentos, mensagens ao usuário e commits em português. Nomes no código segu
 
 ## Decisões
 
-<!-- Uma linha por decisão importante: data, decisão, motivo -->
+- 2026-12-17: Spring Boot 4.2 em vez de 3.x, porque a 3.x está no fim do suporte (ADR 0001).
+- 2026-12-17: isolamento por `empresa_id` explícito e JWT com resource server, por ser simples e testável (ADR 0002).
+- 2026-12-17: MVP inclui validade, giro e sugestão de compras. As entregas de validade vêm primeiro, para os pilotos começarem cedo e gerarem o histórico que o giro exige (ADR 0003).
+- 2026-12-17: papéis no MVP são só DONO e FUNCIONARIO. COMPRADOR fica para depois, porque o dono cuida das compras.
+- 2026-12-17: frontend em React + Vite + TypeScript (PWA), por causa do uso no celular, da câmera para código de barras e do volume de material de estudo.
+- 2026-12-17: `CLAUDE.md` e `docs/` são versionados. Só `docs/privado/` fica fora do git.
