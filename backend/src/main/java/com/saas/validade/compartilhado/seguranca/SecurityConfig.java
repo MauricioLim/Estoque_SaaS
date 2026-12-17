@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/error").permitAll()
                         // Swagger UI. Em produção, desligue com SWAGGER_ENABLED=false.
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // Gestão de usuários: só o DONO; o papel é checado antes do 404.
+                        .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("DONO")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();

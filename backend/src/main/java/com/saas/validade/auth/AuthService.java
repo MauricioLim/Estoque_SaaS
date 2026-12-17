@@ -3,8 +3,10 @@ package com.saas.validade.auth;
 import com.saas.validade.auth.dto.CadastroRequest;
 import com.saas.validade.auth.dto.LoginRequest;
 import com.saas.validade.auth.dto.TokenResponse;
+import com.saas.validade.compartilhado.Texto;
 import com.saas.validade.compartilhado.erro.ConflitoException;
 import com.saas.validade.compartilhado.erro.CredenciaisInvalidasException;
+import com.saas.validade.compartilhado.validacao.SenhaBcryptValidator;
 import com.saas.validade.empresa.Empresa;
 import com.saas.validade.empresa.EmpresaRepository;
 import com.saas.validade.usuario.Papel;
@@ -13,8 +15,6 @@ import com.saas.validade.usuario.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Locale;
 
 @Service
 public class AuthService {
@@ -35,12 +35,12 @@ public class AuthService {
     /** Cria a empresa e o usuário dono, já devolvendo o token de acesso. */
     @Transactional
     public TokenResponse cadastrar(CadastroRequest req) {
-        String email = normalizarEmail(req.email());
+        String email = Usuario.normalizarEmail(req.email());
         if (usuarios.existsByEmail(email)) {
             throw new ConflitoException("E-mail já cadastrado");
         }
-        Empresa empresa = empresas.save(new Empresa(req.nomeEmpresa().trim()));
-        Usuario dono = usuarios.save(new Usuario(empresa, req.nome().trim(), email,
+        Empresa empresa = empresas.save(new Empresa(Texto.aparar(req.nomeEmpresa())));
+        Usuario dono = usuarios.save(new Usuario(empresa, Texto.aparar(req.nome()), email,
                 passwordEncoder.encode(req.senha()), Papel.DONO));
         return tokens.gerar(dono);
     }
@@ -49,14 +49,16 @@ public class AuthService {
     public TokenResponse login(LoginRequest req) {
         // Mesma resposta para e-mail inexistente, senha errada ou usuário inativo:
         // não revela quais e-mails existem na base.
-        Usuario usuario = usuarios.findByEmail(normalizarEmail(req.email()))
+        String email = Usuario.normalizarEmail(req.email());
+        // Recusa antes do banco, com o mesmo 401: U+0000 faria o Postgres falhar (B4) e senha acima
+        // de 72 bytes seria truncada pelo BCrypt (B5). A resposta não depende de o e-mail existir.
+        if (Texto.temControle(email) || !SenhaBcryptValidator.cabeNoBcrypt(req.senha())) {
+            throw new CredenciaisInvalidasException();
+        }
+        Usuario usuario = usuarios.findByEmail(email)
                 .filter(Usuario::isAtivo)
                 .filter(u -> passwordEncoder.matches(req.senha(), u.getSenhaHash()))
                 .orElseThrow(CredenciaisInvalidasException::new);
         return tokens.gerar(usuario);
-    }
-
-    static String normalizarEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

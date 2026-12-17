@@ -31,6 +31,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
+    @ExceptionHandler(SessaoInvalidaException.class)
+    ProblemDetail sessaoInvalida(SessaoInvalidaException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
     /** Ex.: dois cadastros simultâneos com o mesmo e-mail passam pela checagem e batem na constraint unique. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail integridade(DataIntegrityViolationException e) {

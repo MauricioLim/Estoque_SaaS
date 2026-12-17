@@ -1,5 +1,6 @@
 package com.saas.validade.usuario;
 
+import com.saas.validade.compartilhado.Texto;
 import com.saas.validade.empresa.Empresa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.OffsetDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(name = "usuario")
@@ -57,6 +59,23 @@ public class Usuario {
         this.papel = papel;
         this.ativo = true;
         this.criadoEm = OffsetDateTime.now();
+    }
+
+    /**
+     * Regra única de e-mail (login, cadastro e criação de funcionário): sem espaços nas pontas e em minúsculas.
+     * Texto.aparar (e não trim/strip) remove também o U+00A0 de texto colado do WhatsApp (B1).
+     */
+    public static String normalizarEmail(String email) {
+        return Texto.aparar(email).toLowerCase(Locale.ROOT);
+    }
+
+    /** Não apaga: o usuário continua na lista e no histórico (RN6). A regra do DONO fica no service. */
+    public void desativar() {
+        this.ativo = false;
+    }
+
+    public void reativar() {
+        this.ativo = true;
     }
 
     public Long getId() {

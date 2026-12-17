@@ -54,6 +54,19 @@ Falta:
 /entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como PWA para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
 ```
 
+### Entrega 2a: troca e redefinição de senha
+
+Incluída em 2026-12-17, durante a spec da Entrega 1. Sem isso, o funcionário fica preso à senha inicial que o dono escolheu.
+- O usuário logado troca a própria senha, informando a atual.
+- O DONO define uma nova senha para um funcionário da empresa.
+- Telas das duas ações.
+
+**Como testar:** trocar a própria senha e entrar com a nova; o DONO redefine a senha de um funcionário, que entra com ela.
+
+```
+/entregar Troca e redefinição de senha. O usuário logado troca a própria senha informando a senha atual; o DONO define uma nova senha para um funcionário da própria empresa (FUNCIONARIO recebe 403, usuário de outra empresa responde 404). Mesmas regras de senha do cadastro (8 a 72 caracteres). Telas no frontend para as duas ações. Testes de papel, de senha atual errada e de isolamento entre empresas.
+```
+
 ### Entrega 3: telas de produtos e fornecedores
 
 A API já existe. Esta entrega cobre só as telas e os ajustes que aparecerem nela.
@@ -234,3 +247,25 @@ A API já existe. Esta entrega cobre só as telas e os ajustes que aparecerem ne
 ## Fora do código, mas necessário antes de cobrar
 
 Acordo de sociedade por escrito (incluindo de quem é o código), termos de uso e política de privacidade revisados, definição de quem faz o suporte, entrevistas com 5 a 10 donos de comércio.
+
+## Pendências técnicas registradas nas entregas
+
+Origem: Entrega 1, `docs/entregas/2026-12-17-gestao-usuarios/seguranca.md` e `qa.md`.
+
+- **Antes de qualquer deploy (Entrega 11):**
+  - **S1:** tirar o valor padrão de `JWT_SECRET` do `application.yml`, para a aplicação não subir sem segredo;
+  - **S1:** Swagger desligado por padrão.
+- **Entrega 2a (senha):**
+  - **S3:** senha provisória com troca obrigatória no primeiro login;
+  - **S2:** limite de tentativas de login e de cadastro (429);
+  - **S5:** tempo de login igual para e-mail existente ou não.
+- **Entrega 2 (front):**
+  - o 400 de validação vem com detail genérico "Invalid request content.", sem indicar o campo; tratar antes das telas;
+  - o 401 do `/api/me` tem dois formatos (corpo vazio ou ProblemDetail), e o front deve tratar qualquer 401 como "voltar ao login".
+- **Entrega 3 (telas de produto e fornecedor):** o nome de produto e de fornecedor aceita U+0000 (dá 409) e texto só com caracteres invisíveis. Aplicar `@TextoVisivel` e `Texto.aparar`, como já foi feito em usuário.
+- **Validação de e-mail (S7, S9) e de nome (S8):**
+  - recusar caractere de controle, de formato ou de espaço no meio do e-mail, considerando aceitar só ASCII;
+  - recusar controles de direção (U+202A a U+202E, U+2066 a U+2069) no nome.
+- **Depois do MVP:**
+  - **S6:** auditoria de quem desativou ou reativou usuário;
+  - LGPD: base legal, retenção e anonimização de dados de funcionário desligado, definidas com apoio jurídico.
