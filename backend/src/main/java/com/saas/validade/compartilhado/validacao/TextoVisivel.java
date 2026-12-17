@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface TextoVisivel {
 
-    String message() default "deve ter texto visível e não pode ter caracteres de controle";
+    String message() default "O texto tem caracteres inválidos";
 
     Class<?>[] groups() default {};
 

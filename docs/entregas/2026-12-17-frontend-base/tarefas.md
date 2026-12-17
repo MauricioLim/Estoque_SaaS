@@ -72,6 +72,8 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   }
 }
 ```
+**Nota da T1:** o Boot 4.2 omite `"type": "about:blank"` por ser o valor padrão. O front não deve depender de `type`.
+
 **400 de corpo malformado:** o mesmo formato, com `detail` "Não foi possível ler os dados enviados." e sem `campos`. Nenhum 400 contém o valor enviado.
 
 **Mensagens:**
@@ -89,7 +91,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
 
 ## Tarefas
 
-### [ ] T1: 400 de validação com campos e mensagens em português
+### [x] T1: 400 de validação com campos e mensagens em português
 - Responsável: dev-backend
 - Depende de: nenhuma
 - Paralela com: T2, T3

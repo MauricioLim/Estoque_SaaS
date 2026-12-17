@@ -19,7 +19,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface SenhaBcrypt {
 
-    String message() default "senha muito longa: use no máximo 72 bytes (letras acentuadas contam como 2)";
+    String message() default "A senha deve ter no máximo 72 bytes (letras acentuadas contam como 2)";
 
     Class<?>[] groups() default {};
 
