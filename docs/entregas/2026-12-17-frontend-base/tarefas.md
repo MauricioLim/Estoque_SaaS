@@ -130,7 +130,7 @@ Nenhuma rota nova. Mudam o formato do 400 e os cabeçalhos de CORS. O resto segu
   - Teste unitário: duas origens funcionam; `*` e lista vazia lançam exceção.
 - Pronto quando: a suíte passa (cobre CA44, CA45, CA38 e a parte de API do CA43).
 
-### [ ] T3: Esqueleto do frontend, manifest e ícones
+### [x] T3: Esqueleto do frontend, manifest e ícones
 - Responsável: dev-frontend
 - Depende de: nenhuma
 - Paralela com: T1, T2
