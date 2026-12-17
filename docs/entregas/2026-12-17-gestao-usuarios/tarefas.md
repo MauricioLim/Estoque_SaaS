@@ -80,7 +80,7 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
     - CA6: senha com 7 e com 73 caracteres, sem nome, e-mail inválido e e-mail só com espaços, todos 400. Depois a lista continua com 1 item.
 - Pronto quando: `./mvnw test` passa por inteiro, com os testes antigos sem alteração, o teste novo do cadastro e o CA4 em 409 (CA1, CA2, CA3, CA4, CA6 e RN2 no cadastro).
 
-### [ ] T2: Restringir a gestão de usuários ao DONO
+### [x] T2: Restringir a gestão de usuários ao DONO
 - Responsável: dev-backend
 - Depende de: T1 | Paralela com: nenhuma
 - Arquivos: `compartilhado/seguranca/SecurityConfig.java`; teste `usuario/PermissaoUsuarioIntegrationTest.java` (novo)
