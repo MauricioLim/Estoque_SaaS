@@ -122,7 +122,7 @@ Erros de negócio em ProblemDetail (campo `detail`). 401 e 403 do Spring Securit
     - CA17 (no `PermissaoUsuarioIntegrationTest`): FUNCIONARIO desativa e reativa a si mesmo e a outro, tudo 403, sem mudança. Sem token nas duas rotas dá 401.
 - Pronto quando: a suíte passa (CA5, CA7, CA8, CA10 a CA17, CA25 nas rotas novas).
 
-### [ ] T4: Endpoint GET /api/me
+### [x] T4: Endpoint GET /api/me
 - Responsável: dev-backend
 - Depende de: T3 | Paralela com: nenhuma
 - Arquivos:

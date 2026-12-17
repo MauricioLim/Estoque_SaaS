@@ -2,8 +2,10 @@ package com.saas.validade.usuario;
 
 import com.saas.validade.compartilhado.erro.ConflitoException;
 import com.saas.validade.compartilhado.erro.NaoEncontradoException;
+import com.saas.validade.compartilhado.erro.SessaoInvalidaException;
 import com.saas.validade.compartilhado.seguranca.TenantContext;
 import com.saas.validade.empresa.EmpresaRepository;
+import com.saas.validade.usuario.dto.MeResponse;
 import com.saas.validade.usuario.dto.NovoUsuarioRequest;
 import com.saas.validade.usuario.dto.UsuarioResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -77,6 +79,18 @@ public class UsuarioService {
             usuario.reativar();
         }
         return UsuarioResponse.de(usuario);
+    }
+
+    /**
+     * Consulta o banco a cada chamada: usuário inativo (ou fora da empresa do token) recebe 401,
+     * para o front levar ao login (RN12, ADR 0004). A resposta é montada aqui porque a empresa é LAZY.
+     */
+    @Transactional(readOnly = true)
+    public MeResponse me() {
+        return usuarios.findByIdAndEmpresaId(tenant.usuarioId(), tenant.empresaId())
+                .filter(Usuario::isAtivo)
+                .map(MeResponse::de)
+                .orElseThrow(SessaoInvalidaException::new);
     }
 
     private Usuario buscarDaEmpresa(Long id) {
