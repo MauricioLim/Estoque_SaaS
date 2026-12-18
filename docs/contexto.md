@@ -3,12 +3,6 @@
 ## Visão geral
 Produto SaaS multi-tenant, revendido por assinatura mensal a pequenos comércios (mercadinhos, padarias, pequenas distribuidoras), principalmente em Santa Catarina. Uma única instalação hospedada por nós atende todos os clientes, com isolamento de dados por empresa.
 
-## Sócios
-- Mauricio: estudante de Ciência da Computação (FURB), foco em backend Java, nível júnior/estagiário. Responsável principalmente por [backend / preencher].
-- Sócio: [nome, especialidade e responsabilidades: front-end, comercial, etc.].
-- Disponibilidade: tempo parcial, cerca de 10 a 15 horas por semana cada.
-- Status do acordo de sociedade: [pendente / assinado]. Precisa definir papéis, divisão de receita e saída de sócio.
-
 ## A dor que resolvemos
 - Produto vencido na prateleira gera prejuízo direto, e o controle costuma ser de cabeça ou em papel.
 - Compra no "achismo": estoque parado por meses e falta do item mais vendido.
@@ -42,7 +36,7 @@ Validade, giro e compras fazem parte do MVP (ADR 0003). A ordem das entregas est
 - Modelo de entrega: SaaS multi-tenant.
 - Produto unifica validade com giro e compras, tudo no MVP, com as entregas de validade primeiro (ADR 0003).
 - Arquitetura: monólito modular em Spring Boot, organizado por funcionalidade.
-- Stack: Java 21, Spring Boot 4.2 (ADR 0001), PostgreSQL 17, Flyway, Docker Compose. Frontend PWA em React + Vite + TypeScript.
+- Stack: Java 21, Spring Boot 4.2 (ADR 0001), PostgreSQL 17, Flyway, Docker Compose. Frontend em React + Vite + TypeScript: site responsivo com atalho na tela inicial, sem service worker.
 - Uso principal será pelo celular.
 - Papéis no MVP: DONO (usuários, relatórios, compras, ajustes) e FUNCIONARIO (entrada e baixa). COMPRADOR fica para depois.
 - Autenticação JWT com Spring Security resource server (ADR 0002).
@@ -76,7 +70,8 @@ Esses valores são estimativas, não dados de mercado.
 - LGPD, backup e suporte como responsabilidade da dupla, por ser SaaS.
 
 ## Status atual
-- Atualizado em 2026-12-17. MVP, Parte A, entrega 1 (base) em andamento.
-- Feito (ainda sem commit, testes de integração não executados): cadastro de empresa, login JWT, isolamento, CRUD de fornecedor e produto pela API.
-- Próximos passos: rodar os testes e commitar a base; concluir a entrega 1 (gestão de usuários e restrição por papel).
+- Atualizado em 2026-12-17. MVP, Parte A: entregas 1 (base e gestão de usuários) e 2 (frontend base) concluídas.
+- Feito: cadastro de empresa, login JWT, isolamento, papéis DONO e FUNCIONARIO, CRUD de fornecedor e produto pela API; site "Validade" com criar conta, login, início, sair e tela de usuários.
+- Próximo passo: Entrega 2a (troca e redefinição de senha, com S2, S3, S5 e S13), depois a Entrega 3.
+- Antes do piloto: aviso de privacidade na tela de criar conta (decisão do dono com apoio jurídico).
 - Entrevistas realizadas: [preencher].

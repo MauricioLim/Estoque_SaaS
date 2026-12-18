@@ -1,0 +1,292 @@
+/*
+ * Estilos do Validade. Um arquivo só, pensado primeiro para o celular.
+ * Cor principal #1f7a3d (contraste 5,4:1 com branco).
+ */
+
+:root {
+  --cor-principal: #1f7a3d;
+  --cor-principal-escura: #17602f;
+  --cor-texto: #1a1a1a;
+  --cor-texto-suave: #4a4a4a;
+  --cor-fundo: #ffffff;
+  --cor-borda: #8a8a8a;
+  --cor-erro: #b3261e;
+  --raio: 8px;
+
+  font-family:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--cor-principal);
+}
+
+/* Coluna central: ocupa a tela no celular, no máximo 480px no computador. */
+.pagina {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+/* Campos e botões fáceis de tocar: pelo menos 44px de altura. */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  min-height: 44px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cor-principal);
+  border-radius: var(--raio);
+  color: #ffffff;
+  background-color: var(--cor-principal);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: var(--cor-principal-escura);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Foco sempre visível para quem navega pelo teclado. */
+:focus-visible {
+  outline: 3px solid var(--cor-principal);
+  outline-offset: 2px;
+}
+
+/* ---------- Formulários ---------- */
+
+.campo {
+  margin-bottom: 1rem;
+}
+
+/* Input e botão lado a lado (senha + Mostrar). O input encolhe; nada vaza em 360px. */
+.campo-linha {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.campo-linha input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.campo-linha button {
+  flex: 0 0 auto;
+}
+
+.campo-dica {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Contraste do vermelho com branco: 6,5:1. */
+.campo-erro {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cor-erro);
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--cor-erro);
+}
+
+.texto-suave {
+  color: var(--cor-texto-suave);
+}
+
+.rodape-formulario {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Botões ---------- */
+
+.botao-principal,
+.botao-largo {
+  width: 100%;
+}
+
+.botao-secundario {
+  color: var(--cor-principal);
+  background-color: var(--cor-fundo);
+}
+
+.botao-secundario:hover {
+  color: #ffffff;
+  background-color: var(--cor-principal-escura);
+}
+
+/* Link com cara de botão (navegação, como "Usuários"). */
+.botao-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cor-principal);
+  border-radius: var(--raio);
+  color: #ffffff;
+  background-color: var(--cor-principal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.botao-link:hover {
+  background-color: var(--cor-principal-escura);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.menu:empty {
+  display: none;
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  border-left: 4px solid var(--cor-principal);
+  background-color: #eef6f0;
+}
+
+.aviso-erro {
+  border-left-color: var(--cor-erro);
+  background-color: #fdeceb;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.aviso-sucesso {
+  font-weight: 600;
+}
+
+/* Botões empilhados (Tentar de novo + Sair). */
+.acoes-empilhadas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Link-botão que ocupa a linha, com espaço abaixo. */
+.bloco {
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Lista em cartões (usuários) ---------- */
+
+.lista-cartoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cartao {
+  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  min-width: 0;
+}
+
+.cartao-titulo {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.cartao-linha {
+  margin: 0 0 0.5rem;
+  color: var(--cor-texto-suave);
+}
+
+.cartao button {
+  margin-top: 0.25rem;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--cor-texto);
+}
+
+/* Contraste do texto com o fundo acima de 4,5:1 nos dois casos. */
+.etiqueta-ativo {
+  border-color: var(--cor-principal);
+  color: var(--cor-principal-escura);
+  background-color: #eef6f0;
+}
+
+.etiqueta-inativo {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+  background-color: #fdeceb;
+}

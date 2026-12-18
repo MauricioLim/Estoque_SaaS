@@ -39,9 +39,9 @@ Falta:
 /entregar Fechar a base do sistema. Já existem cadastro de empresa, login JWT e isolamento por TenantContext (ver ADR 0002). Falta a gestão de usuários: o DONO cria funcionário com nome, e-mail e senha inicial, lista, desativa e reativa usuários; só DONO acessa essas rotas (FUNCIONARIO recebe 403); usuário inativo não faz login; o DONO não pode desativar a si mesmo; criar GET /api/me com dados do usuário logado e da empresa. Incluir testes de papel e de isolamento entre empresas.
 ```
 
-### Entrega 2: frontend base (PWA, cadastro e login)
+### Entrega 2: frontend base (site responsivo, cadastro e login)
 
-- Projeto `frontend/` com React + Vite + TypeScript, instalável como PWA, layout pensado para celular.
+- Projeto `frontend/` com React + Vite + TypeScript, site responsivo com manifest (atalho na tela inicial), sem service worker.
 - Telas de criar conta (empresa + dono), login, sair e tela inicial com o nome da empresa (via `/api/me`).
 - Token guardado no navegador. Token expirado volta para o login.
 - Tela de usuários para o DONO (lista, criar funcionário, desativar).
@@ -51,7 +51,7 @@ Falta:
 **Como testar:** no celular ou no modo responsivo do navegador, criar conta, entrar, sair, criar funcionário e entrar com ele.
 
 ```
-/entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como PWA para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
+/entregar Criar o frontend em frontend/ com React, Vite e TypeScript, como site responsivo para uso no celular. Telas: criar conta (empresa e dono), login, sair, tela inicial com nome da empresa usando GET /api/me, e tela de usuários só para o DONO (listar, criar funcionário, desativar). Token expirado leva ao login. No backend, liberar CORS apenas para a origem do front, configurada por variável de ambiente. Documentar os comandos de rodar e build.
 ```
 
 ### Entrega 2a: troca e redefinição de senha
@@ -242,7 +242,7 @@ A API já existe. Esta entrega cobre só as telas e os ajustes que aparecerem ne
 - Cobrança da assinatura e controle de plano.
 - Pedido de compra formal e recebimento conferido contra o pedido.
 - Mapeamentos de CSV por ERP específico e integração direta com ERP (Fase 3, só sob demanda paga).
-- Imagem de produto, várias lojas por empresa, modo offline do PWA.
+- Imagem de produto, várias lojas por empresa, modo offline (service worker).
 
 ## Fora do código, mas necessário antes de cobrar
 
@@ -259,9 +259,12 @@ Origem: Entrega 1, `docs/entregas/2026-12-17-gestao-usuarios/seguranca.md` e `qa
   - **S3:** senha provisória com troca obrigatória no primeiro login;
   - **S2:** limite de tentativas de login e de cadastro (429);
   - **S5:** tempo de login igual para e-mail existente ou não.
-- **Entrega 2 (front):**
-  - o 400 de validação vem com detail genérico "Invalid request content.", sem indicar o campo; tratar antes das telas;
-  - o 401 do `/api/me` tem dois formatos (corpo vazio ou ProblemDetail), e o front deve tratar qualquer 401 como "voltar ao login".
+- **Entrega 2 (front): resolvido.** O 400 lista os campos em português e qualquer 401 leva ao login (ver `docs/entregas/2026-12-17-frontend-base/`).
+- **Da Entrega 2** (`docs/entregas/2026-12-17-frontend-base/seguranca.md`):
+  - **S13 (Entrega 2a):** em `frontend/src/sessao/armazenamento.ts`, dar prioridade ao token em memória e remover o valor antigo quando a gravação no `localStorage` falhar;
+  - **S10 (Entrega 11):** CSP no Nginx, porque o token fica no `localStorage`;
+  - **Antes do piloto:** aviso de privacidade na tela de criar conta;
+  - `title` dos erros ainda vem em inglês ("Bad Request"); o front mostra só o `detail`, em português.
 - **Entrega 3 (telas de produto e fornecedor):** o nome de produto e de fornecedor aceita U+0000 (dá 409) e texto só com caracteres invisíveis. Aplicar `@TextoVisivel` e `Texto.aparar`, como já foi feito em usuário.
 - **Validação de e-mail (S7, S9) e de nome (S8):**
   - recusar caractere de controle, de formato ou de espaço no meio do e-mail, considerando aceitar só ASCII;

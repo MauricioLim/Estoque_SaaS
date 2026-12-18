@@ -21,3 +21,7 @@ app:
     # Em produção, defina JWT_SECRET com pelo menos 32 caracteres aleatórios.
     segredo: ${JWT_SECRET:dev-apenas-local-troque-em-producao-0123456789}
     expiracao: 8h
+  cors:
+    # Origens do front aceitas pelo navegador, separadas por vírgula. Nunca "*".
+    # Em produção, só o endereço oficial do front.
+    origens: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

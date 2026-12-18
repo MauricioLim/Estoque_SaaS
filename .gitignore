@@ -2,6 +2,8 @@
 target/
 *.iml
 .env
+.env.*
+!.env.example
 
 # Material sigiloso (preços, entrevistas com clientes): fora do git
 docs/privado/
